@@ -229,14 +229,14 @@ export default function IdeaPage() {
         <DialogTitle fontWeight={700}>{editIdea ? 'تعديل الفكرة' : 'إضافة فكرة جديدة'}</DialogTitle>
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
-            <TextField label="اسم الفكرة *" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} error={!!errors.title} helperText={errors.title} fullWidth inputProps={{ maxLength: 60 }} />
+            <TextField label="اسم الفكرة *" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} error={!!errors.title} helperText={errors.title} fullWidth inputProps={{ maxLength: 60, autoComplete: 'off' }} />
             <TextField select label="القطاع *" value={form.sector} onChange={e => setForm(f => ({ ...f, sector: e.target.value }))} error={!!errors.sector} helperText={errors.sector} fullWidth>
               {SECTORS.map(s => <MenuItem key={s.key} value={s.key}>{s.emoji} {s.label}</MenuItem>)}
             </TextField>
-            <TextField label="المشكلة *" value={form.problem} onChange={e => setForm(f => ({ ...f, problem: e.target.value }))} error={!!errors.problem} helperText={errors.problem ?? `${form.problem.length}/500 (الحد الأدنى ٣٠)`} multiline rows={3} fullWidth inputProps={{ maxLength: 500 }} />
-            <TextField label="الحل *" value={form.solution} onChange={e => setForm(f => ({ ...f, solution: e.target.value }))} error={!!errors.solution} helperText={errors.solution ?? `${form.solution.length}/500 (الحد الأدنى ٣٠)`} multiline rows={3} fullWidth inputProps={{ maxLength: 500 }} />
-            <TextField label="العميل المستهدف *" value={form.target_customer} onChange={e => setForm(f => ({ ...f, target_customer: e.target.value }))} error={!!errors.target_customer} helperText={errors.target_customer} fullWidth inputProps={{ maxLength: 200 }} />
-            <TextField label="نموذج الإيرادات (اختياري)" value={form.revenue_model} onChange={e => setForm(f => ({ ...f, revenue_model: e.target.value }))} multiline rows={2} fullWidth inputProps={{ maxLength: 300 }} />
+            <TextField label="المشكلة *" value={form.problem} onChange={e => setForm(f => ({ ...f, problem: e.target.value }))} error={!!errors.problem} helperText={errors.problem ?? `${form.problem.length}/500 (الحد الأدنى ٣٠)`} multiline rows={3} fullWidth inputProps={{ maxLength: 500, autoComplete: 'off' }} />
+            <TextField label="الحل *" value={form.solution} onChange={e => setForm(f => ({ ...f, solution: e.target.value }))} error={!!errors.solution} helperText={errors.solution ?? `${form.solution.length}/500 (الحد الأدنى ٣٠)`} multiline rows={3} fullWidth inputProps={{ maxLength: 500, autoComplete: 'off' }} />
+            <TextField label="العميل المستهدف *" value={form.target_customer} onChange={e => setForm(f => ({ ...f, target_customer: e.target.value }))} error={!!errors.target_customer} helperText={errors.target_customer} fullWidth inputProps={{ maxLength: 200, autoComplete: 'off' }} />
+            <TextField label="نموذج الإيرادات (اختياري)" value={form.revenue_model} onChange={e => setForm(f => ({ ...f, revenue_model: e.target.value }))} multiline rows={2} fullWidth inputProps={{ maxLength: 300, autoComplete: 'off' }} />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>

@@ -1819,13 +1819,50 @@ Deno.serve(async (req: Request) => {
     if (action === "promo-codes-update") {
       const adminUser = await resolveSession(supabase, body.session_token as string);
       if (!adminUser) return err("Unauthorized", 401);
-      const { id, is_active } = body as Record<string, unknown>;
+      const { id, is_active, max_uses, expires_at } = body as Record<string, unknown>;
       if (!id) return err("Missing id");
-      const { error } = await supabase
-        .from("promo_codes")
-        .update({ is_active })
-        .eq("id", id as string);
+
+      // Only the fields that were sent are changed, so toggling is_active never touches
+      // the expiry or the cap, and editing the cap never touches is_active.
+      const patch: Record<string, unknown> = {};
+      if (is_active !== undefined) {
+        if (typeof is_active !== "boolean") return err("Invalid is_active");
+        patch.is_active = is_active;
+      }
+      if (expires_at !== undefined) {
+        if (expires_at !== null) {
+          if (typeof expires_at !== "string" || Number.isNaN(Date.parse(expires_at))) return err("Invalid expires_at");
+        }
+        patch.expires_at = expires_at;
+      }
+      let maxUsesFloor: number | null = null;
+      if (max_uses !== undefined) {
+        if (max_uses !== null) {
+          // The table also checks max_uses > 0; this gives a readable error first.
+          if (typeof max_uses !== "number" || !Number.isInteger(max_uses) || max_uses < 1) {
+            return err("max_uses must be a whole number of 1 or more, or null");
+          }
+          const { data: row, error: rowErr } = await supabase
+            .from("promo_codes").select("uses_count").eq("id", id as string).maybeSingle();
+          if (rowErr) return err(rowErr.message);
+          if (!row) return err("Promo code not found", 404);
+          if (max_uses < (row.uses_count as number)) {
+            return err(`max_uses cannot be below the ${row.uses_count} already used`);
+          }
+          maxUsesFloor = max_uses;
+        }
+        patch.max_uses = max_uses;
+      }
+      if (Object.keys(patch).length === 0) return err("Nothing to update");
+
+      let q = supabase.from("promo_codes").update(patch).eq("id", id as string);
+      // Race guard: a redemption can land between the check above and this write. Matching
+      // only while uses_count <= the new cap makes that write affect no row instead of
+      // leaving a cap below the redemptions already made.
+      if (maxUsesFloor !== null) q = q.lte("uses_count", maxUsesFloor);
+      const { data: updated, error } = await q.select("id");
       if (error) return err(error.message);
+      if (!updated || updated.length === 0) return err("Promo code not found or max_uses is below current uses");
       return ok({ success: true });
     }
 

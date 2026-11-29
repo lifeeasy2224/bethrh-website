@@ -22,6 +22,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import BethraLogo from '../../components/BethraLogo';
 import { supabase } from '../../supabase';
 import { MARKETING_CONSENT_TEXT } from '../../lib/marketingConsent';
+import { readPendingIdea, pendingIdeaForMetadata } from '../../lib/pendingIdea';
 
 type Role = 'founder' | 'investor';
 type Step = 'role' | 'form' | 'confirm';
@@ -36,6 +37,8 @@ export default function SignupPage() {
   const [error, setError] = useState('');
   // Founders only, unchecked by default, never required: the account is created either way.
   const [marketingOptIn, setMarketingOptIn] = useState(false);
+  // An idea validated while logged out (kept on this device for 24 hours), shown to founders.
+  const [pendingIdea] = useState(() => readPendingIdea());
   const [loading, setLoading] = useState(false);
   const { signUp } = useAuth();
   const navigate = useNavigate();
@@ -64,7 +67,13 @@ export default function SignupPage() {
     if (!role || !passwordValid) return;
     setLoading(true);
     setError('');
-    const { error: err, needsConfirmation } = await signUp(email.trim(), password, fullName.trim(), role, role === 'founder' && marketingOptIn);
+    const { error: err, needsConfirmation } = await signUp(
+      email.trim(), password, fullName.trim(), role,
+      // Read the stash at submit time and send a trimmed copy with the signup, so the idea is
+      // not lost if the founder confirms their email on a different device.
+      role === 'founder' ? pendingIdeaForMetadata(readPendingIdea()) : null,
+      role === 'founder' && marketingOptIn,
+    );
     if (err) {
       setError(err.message.includes('already registered') ? 'يوجد حساب مسجّل بهذا البريد الإلكتروني بالفعل. سجّل الدخول، أو استعد كلمة المرور إن نسيتها.' : err.message);
       setLoading(false);
@@ -201,6 +210,15 @@ export default function SignupPage() {
                   </Typography>
                 </Typography>
               </Box>
+
+              {role === 'founder' && pendingIdea && (
+                <Alert severity="success" sx={{ mb: 2.5, borderRadius: 2, fontWeight: 600 }}>
+                  {pendingIdea.results
+                    ? <>حصلت فكرتك على <strong>{pendingIdea.results.score}/10</strong> في القراءة الأولى بالذكاء الاصطناعي. </>
+                    : <>فكرتك محفوظة في هذا المتصفح لمدة ٢٤ ساعة. </>}
+                  أنشئ حسابك من هذا الجهاز لتُضاف فكرتك إلى رحلتك بعد أن تؤكد بريدك وتسجّل الدخول، ويمكنك تأكيد البريد من أي جهاز.
+                </Alert>
+              )}
 
               <Card sx={{ p: { xs: 3, sm: 4 } }}>
                 <form onSubmit={handleSubmit}>

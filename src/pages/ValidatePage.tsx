@@ -340,12 +340,18 @@ function scoreColor(score: number): string {
   return '#C0392B';
 }
 
+// Shown to a logged-out visitor next to the save button: the idea is kept on this device for
+// 24 hours (and copied into the account at signup, so the email can be confirmed anywhere).
+const SAVE_WINDOW_NOTICE =
+  'تُحفظ نتيجتك في هذا المتصفح لمدة ٢٤ ساعة. أنشئ حسابك المجاني من هذا الجهاز لتحتفظ بها، ويمكنك تأكيد بريدك من أي جهاز، وبعد تسجيل الدخول ستجد فكرتك بانتظارك في رحلتي.';
+
 // ─── AI Results view ───────────────────────────────────────────────────────────
 function AIResultsView({
-  analysis, isPaid, onRetake, onBack, onSave, onEditAndRetry, saving, saveError,
+  analysis, isPaid, isLoggedIn, onRetake, onBack, onSave, onEditAndRetry, saving, saveError,
 }: {
   analysis: AIAnalysis;
   isPaid: boolean;
+  isLoggedIn: boolean;
   onRetake: () => void;
   onBack: () => void;
   onSave: () => void;
@@ -512,6 +518,11 @@ function AIResultsView({
           >
             {saving ? 'جارٍ الحفظ…' : 'احفظها في رحلتي ←'}
           </Button>
+          {!isLoggedIn && (
+        <Typography sx={{ fontFamily: '"Noto Kufi Arabic", "Nunito Sans", sans-serif', fontSize: '0.8125rem', lineHeight: 1.8, color: 'rgba(255,255,255,0.8)', textAlign: 'center', mb: 2 }}>
+          {SAVE_WINDOW_NOTICE}
+        </Typography>
+      )}
 
           <Button
             onClick={onRetake} fullWidth variant="outlined"
@@ -559,7 +570,14 @@ function AIResultsView({
 }
 
 // ─── Results view ──────────────────────────────────────────────────────────────
-function ResultsView({ answers, onBack }: { answers: Answers; onBack: () => void }) {
+function ResultsView({ answers, onBack, isLoggedIn, onSave, saving, saveError }: {
+  answers: Answers;
+  onBack: () => void;
+  isLoggedIn: boolean;
+  onSave: () => void;
+  saving: boolean;
+  saveError: string | null;
+}) {
   const { score, tier } = computeScore(answers);
   const config = TIER_CONFIG[tier];
   const [copied, setCopied] = useState(false);
@@ -635,9 +653,15 @@ function ResultsView({ answers, onBack }: { answers: Answers; onBack: () => void
       </Box>
 
       {/* ── CTAs ── */}
+      {saveError && (
+        <Typography sx={{ color: '#F1A9A0', fontFamily: '"Noto Kufi Arabic", "Nunito Sans", sans-serif', fontSize: '0.8rem', textAlign: 'center', mb: 1 }}>
+          {saveError}
+        </Typography>
+      )}
+      {/* Runs the same save as the AI view: logged out -> stash, then signup; logged in -> save and open the journey. */}
       <Button
-        component={Link}
-        to="/signup"
+        onClick={onSave}
+        disabled={saving}
         fullWidth
         sx={{
           bgcolor: GOLD, color: NAVY,
@@ -649,8 +673,13 @@ function ResultsView({ answers, onBack }: { answers: Answers; onBack: () => void
           '&:hover': { bgcolor: '#A07830', boxShadow: `0 6px 32px ${GOLD}77` },
         }}
       >
-        احصل على خطة إيراداتي الكاملة ←
+        {saving ? 'جارٍ الحفظ…' : 'احصل على خطة إيراداتي الكاملة ←'}
       </Button>
+      {!isLoggedIn && (
+        <Typography sx={{ fontFamily: '"Noto Kufi Arabic", "Nunito Sans", sans-serif', fontSize: '0.8125rem', lineHeight: 1.8, color: 'rgba(255,255,255,0.8)', textAlign: 'center', mb: 2 }}>
+          {SAVE_WINDOW_NOTICE}
+        </Typography>
+      )}
 
       <Button
         component={Link}
@@ -998,7 +1027,7 @@ export default function ValidatePage() {
     canonicalPath: '/validate',
   });
 
-  const { user, profile } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const isPaid = (profile?.plan ?? 'free') !== 'free';
   const navigate = useNavigate();
 
@@ -1010,6 +1039,18 @@ export default function ValidatePage() {
   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysis | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Logged-out visitors: keep the idea as soon as a result is shown, not only when they press a
+  // save button. The big gold button, the nav, a pricing link or just closing the tab all used
+  // to lose it. It lives on this device for 24 hours and is copied into the account at signup.
+  // Incoherent (garbage) input is never kept.
+  useEffect(() => {
+    if (authLoading || user) return;
+    if (!aiAnalysis && !showResults) return;
+    if (aiAnalysis?.coherent === false) return;
+    if (!(answers[1] ?? '').trim()) return;
+    stashPendingIdea({ payload: buildIdeaPayload(answers), answers, results: aiAnalysis, stashedAt: new Date().toISOString() });
+  }, [authLoading, user, aiAnalysis, showResults, answers]);
 
   // "احفظها في رحلتي" — the core Validate→Save→Journey step.
   // Logged in: create the user_idea now and open the journey on it.
@@ -1201,9 +1242,9 @@ export default function ValidatePage() {
           {analyzing ? (
             <AnalyzingScreen />
           ) : aiAnalysis ? (
-            <AIResultsView analysis={aiAnalysis} isPaid={isPaid} onRetake={handleRetake} onBack={goBack} onSave={handleSaveToJourney} onEditAndRetry={handleEditAndRetry} saving={saving} saveError={saveError} />
+            <AIResultsView analysis={aiAnalysis} isPaid={isPaid} isLoggedIn={!!user} onRetake={handleRetake} onBack={goBack} onSave={handleSaveToJourney} onEditAndRetry={handleEditAndRetry} saving={saving} saveError={saveError} />
           ) : showResults ? (
-            <ResultsView answers={answers} onBack={goBack} />
+            <ResultsView answers={answers} onBack={goBack} isLoggedIn={!!user} onSave={handleSaveToJourney} saving={saving} saveError={saveError} />
           ) : (
             <QuizStep
               key={`${step}-${direction}`}
