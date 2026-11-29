@@ -14,6 +14,8 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { IdeaProvider } from './contexts/IdeaContext';
 import { ReviewProvider } from './contexts/ReviewContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import PendingIdeaBridge from './components/PendingIdeaBridge';
+import PendingIdeaNotice from './components/PendingIdeaNotice';
 import { AdminAuthProvider } from './contexts/AdminAuthContext';
 import AdminProtectedRoute from './components/AdminProtectedRoute';
 
@@ -154,6 +156,8 @@ export default function App() {
       <AuthProvider>
         <AdminAuthProvider>
           <BrowserRouter>
+            <PendingIdeaBridge />
+            <PendingIdeaNotice />
             <AppContent />
           </BrowserRouter>
         </AdminAuthProvider>
