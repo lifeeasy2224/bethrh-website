@@ -29,6 +29,7 @@ import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import AddIcon from '@mui/icons-material/Add';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
@@ -61,9 +62,26 @@ function generateCode(pct: number): string {
   return `${prefix}-${rand}`;
 }
 
+// A promo code's expiry is "the end of the chosen day, Riyadh time". Saudi Arabia has no
+// daylight saving, so +03:00 is right all year. The chosen date always means that whole day
+// in Riyadh, whatever time zone the admin's browser is in.
+const PROMO_TZ = 'Asia/Riyadh';
+const NO_EXPIRY = 'بدون انتهاء';
+const EXPIRY_NOTE = 'ينتهي الساعة ١١:٥٩ مساءً بتوقيت الرياض';
+
+function toRiyadhEndOfDay(date: string): string {
+  return `${date}T23:59:59+03:00`;
+}
+
+// ISO timestamp -> YYYY-MM-DD in Riyadh time, for the date input.
+function toRiyadhDateInput(iso: string | null): string {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-CA', { timeZone: PROMO_TZ });
+}
+
 function formatDate(iso: string | null) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  if (!iso) return NO_EXPIRY;
+  return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: PROMO_TZ });
 }
 
 function DiscountBadge({ pct }: { pct: number }) {
@@ -92,6 +110,11 @@ export default function AdminPromoCodesPage() {
   const [maxUses, setMaxUses] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const [editRow, setEditRow] = useState<PromoCode | null>(null);
+  const [editMaxUses, setEditMaxUses] = useState('');
+  const [editExpiresAt, setEditExpiresAt] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
 
   const apiPost = useCallback(async (action: string, payload: Record<string, unknown>) => {
     const res = await fetch(`${ADMIN_API}/${action}`, {
@@ -136,7 +159,7 @@ export default function AdminPromoCodesPage() {
       discount_pct: selectedPct,
       description: description.trim(),
       max_uses: maxUses ? parseInt(maxUses, 10) : null,
-      expires_at: expiresAt || null,
+      expires_at: expiresAt ? toRiyadhEndOfDay(expiresAt) : null,
       created_by: admin?.email ?? admin?.full_name ?? 'admin',
     });
     setSaving(false);
@@ -149,19 +172,61 @@ export default function AdminPromoCodesPage() {
     }
   };
 
+  // After every change the list is reloaded from the server, so what is on screen is what
+  // is stored (including a change another admin made, or one the server refused).
   const toggleActive = async (id: string, current: boolean) => {
-    await apiPost('promo-codes-update', { id, is_active: !current });
-    setCodes(prev => prev.map(c => c.id === id ? { ...c, is_active: !current } : c));
+    const data = await apiPost('promo-codes-update', { id, is_active: !current });
+    if (data.error) setSnack({ msg: data.error as string, severity: 'error' });
+    void load();
+  };
+
+  const openEdit = (row: PromoCode) => {
+    setEditRow(row);
+    setEditMaxUses(row.max_uses != null ? String(row.max_uses) : '');
+    setEditExpiresAt(toRiyadhDateInput(row.expires_at));
+  };
+
+  const handleEditSave = async () => {
+    if (!editRow) return;
+    const max = editMaxUses ? parseInt(editMaxUses, 10) : null;
+    if (max !== null && (!Number.isFinite(max) || max < 1)) {
+      setSnack({ msg: 'Max uses must be 1 or more, or empty for unlimited', severity: 'error' });
+      return;
+    }
+    if (max !== null && max < editRow.uses_count) {
+      setSnack({ msg: `Max uses cannot be below the ${editRow.uses_count} already used`, severity: 'error' });
+      return;
+    }
+    // Send only what changed: re-saving an untouched date would otherwise rewrite an
+    // older code's expiry to the end of that day.
+    const payload: Record<string, unknown> = { id: editRow.id };
+    if (max !== editRow.max_uses) payload.max_uses = max;
+    if (editExpiresAt !== toRiyadhDateInput(editRow.expires_at)) {
+      payload.expires_at = editExpiresAt ? toRiyadhEndOfDay(editExpiresAt) : null;
+    }
+    if (Object.keys(payload).length === 1) { setEditRow(null); return; }
+    setEditSaving(true);
+    const data = await apiPost('promo-codes-update', payload);
+    setEditSaving(false);
+    if (data.error) {
+      setSnack({ msg: data.error as string, severity: 'error' });
+    } else {
+      setSnack({ msg: 'Promo code updated', severity: 'success' });
+      setEditRow(null);
+    }
+    void load();
   };
 
   const handleDelete = async () => {
     if (!deleteId) return;
     const data = await apiPost('promo-codes-delete', { id: deleteId });
-    if (!data.error) {
-      setCodes(prev => prev.filter(c => c.id !== deleteId));
+    if (data.error) {
+      setSnack({ msg: data.error as string, severity: 'error' });
+    } else {
       setSnack({ msg: 'Promo code deleted', severity: 'success' });
     }
     setDeleteId(null);
+    void load();
   };
 
   const copyCode = (code: string) => {
@@ -272,6 +337,11 @@ export default function AdminPromoCodesPage() {
                     <Switch checked={row.is_active} size="small" color="success" onChange={() => void toggleActive(row.id, row.is_active)} />
                   </TableCell>
                   <TableCell align="right">
+                    <Tooltip title="Edit expiry / max uses">
+                      <IconButton size="small" onClick={() => openEdit(row)} sx={{ color: 'text.disabled', '&:hover': { color: 'primary.main' } }}>
+                        <EditOutlinedIcon sx={{ fontSize: 18 }} />
+                      </IconButton>
+                    </Tooltip>
                     <Tooltip title="Delete">
                       <IconButton size="small" onClick={() => setDeleteId(row.id)} sx={{ color: 'text.disabled', '&:hover': { color: 'error.main' } }}>
                         <DeleteOutlineIcon sx={{ fontSize: 18 }} />
@@ -350,7 +420,15 @@ export default function AdminPromoCodesPage() {
                 <TextField label="Max Uses" value={maxUses} onChange={e => setMaxUses(e.target.value.replace(/\D/g, ''))} fullWidth placeholder="Unlimited" type="number" inputProps={{ min: 1 }} />
               </Grid>
               <Grid size={{ xs: 6 }}>
-                <TextField label="Expires" value={expiresAt} onChange={e => setExpiresAt(e.target.value)} fullWidth type="date" slotProps={{ inputLabel: { shrink: true } }} />
+                <TextField
+                  label="Expires"
+                  value={expiresAt}
+                  onChange={e => setExpiresAt(e.target.value)}
+                  fullWidth
+                  type="date"
+                  slotProps={{ inputLabel: { shrink: true } }}
+                  helperText={expiresAt ? EXPIRY_NOTE : NO_EXPIRY}
+                />
               </Grid>
             </Grid>
           </Stack>
@@ -360,6 +438,45 @@ export default function AdminPromoCodesPage() {
           <Button onClick={handleSave} variant="contained" disabled={saving || !codeInput.trim()} startIcon={<LocalOfferOutlinedIcon />}>
             {saving ? 'Saving…' : 'Create Code'}
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Edit dialog: expiry and max uses only */}
+      <Dialog open={!!editRow} onClose={() => setEditRow(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>Edit {editRow?.code}</DialogTitle>
+        <DialogContent sx={{ pt: 2 }}>
+          <Stack spacing={2.5} sx={{ mt: 1 }}>
+            <TextField
+              label="Max Uses"
+              value={editMaxUses}
+              onChange={e => setEditMaxUses(e.target.value.replace(/\D/g, ''))}
+              fullWidth
+              placeholder="Unlimited"
+              type="number"
+              inputProps={{ min: Math.max(1, editRow?.uses_count ?? 1) }}
+              helperText={editMaxUses ? `${editRow?.uses_count ?? 0} used so far` : `Unlimited (${editRow?.uses_count ?? 0} used so far)`}
+            />
+            <TextField
+              label="Expires"
+              value={editExpiresAt}
+              onChange={e => setEditExpiresAt(e.target.value)}
+              fullWidth
+              type="date"
+              slotProps={{ inputLabel: { shrink: true } }}
+              helperText={editExpiresAt ? EXPIRY_NOTE : NO_EXPIRY}
+              InputProps={{
+                endAdornment: editExpiresAt ? (
+                  <InputAdornment position="end">
+                    <Button size="small" onClick={() => setEditExpiresAt('')}>Clear</Button>
+                  </InputAdornment>
+                ) : undefined,
+              }}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setEditRow(null)} color="inherit">Cancel</Button>
+          <Button onClick={handleEditSave} variant="contained" disabled={editSaving}>{editSaving ? 'Saving…' : 'Save'}</Button>
         </DialogActions>
       </Dialog>
 
