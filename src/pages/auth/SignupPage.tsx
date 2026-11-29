@@ -214,7 +214,7 @@ export default function SignupPage() {
               {role === 'founder' && pendingIdea && (
                 <Alert severity="success" sx={{ mb: 2.5, borderRadius: 2, fontWeight: 600 }}>
                   {pendingIdea.results
-                    ? <>حصلت فكرتك على <strong>{pendingIdea.results.score}/10</strong>. </>
+                    ? <>حصلت فكرتك على <strong>{pendingIdea.results.score}/10</strong> في القراءة الأولى بالذكاء الاصطناعي. </>
                     : <>فكرتك محفوظة في هذا المتصفح لمدة ٢٤ ساعة. </>}
                   أنشئ حسابك من هذا الجهاز لتُضاف فكرتك إلى رحلتك بعد أن تؤكد بريدك وتسجّل الدخول، ويمكنك تأكيد البريد من أي جهاز.
                 </Alert>
