@@ -124,3 +124,6 @@ verify_jwt = false  # public unsubscribe endpoint; authorises by signed link or 
 
 [functions.unsubscribe-one-click]
 verify_jwt = false  # public RFC 8058 one-click endpoint hit by mail clients; authorises by the unguessable profile token
+
+[functions.course-welcome]
+verify_jwt = false  # Netlify Forms webhook (token in URL, hash checked in code) + public unsubscribe link
