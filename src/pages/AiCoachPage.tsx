@@ -33,6 +33,7 @@ import { supabase } from '../supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useIdea } from '../contexts/IdeaContext';
 import FounderSidebar from '../components/FounderSidebar';
+import ChatMarkdown from '../components/ChatMarkdown';
 
 const SIDEBAR_WIDTH = 240;
 const FREE_DAILY_LIMIT = 10;
@@ -455,9 +456,13 @@ export default function AiCoachPage() {
                   )}
                   <Card sx={{ maxWidth: '75%', bgcolor: msg.role === 'user' ? 'primary.main' : 'white', boxShadow: 1 }}>
                     <CardContent sx={{ py: '10px !important', px: '14px !important' }}>
-                      <Typography variant="body2" sx={{ color: msg.role === 'user' ? 'white' : 'text.primary', lineHeight: 1.7 }}>
-                        {msg.content}
-                      </Typography>
+                      {msg.role === 'assistant' ? (
+                        <ChatMarkdown content={msg.content} />
+                      ) : (
+                        <Typography variant="body2" sx={{ color: 'white', lineHeight: 1.7, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                          {msg.content}
+                        </Typography>
+                      )}
                     </CardContent>
                   </Card>
                   {msg.role === 'user' && (
