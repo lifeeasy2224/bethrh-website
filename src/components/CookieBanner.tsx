@@ -12,10 +12,20 @@ export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!localStorage.getItem(STORAGE_KEY)) {
-      const t = setTimeout(() => setVisible(true), 800);
-      return () => clearTimeout(t);
+    if (localStorage.getItem(STORAGE_KEY)) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const show = () => { t = setTimeout(() => setVisible(true), 800); };
+    // Wait until the welcome notice is closed: the banner sits above dialogs
+    // and on phones it would cover the notice's dismiss button.
+    if (localStorage.getItem('bethra_welcome_seen')) {
+      show();
+    } else {
+      window.addEventListener('welcome-notice-dismissed', show, { once: true });
     }
+    return () => {
+      window.removeEventListener('welcome-notice-dismissed', show);
+      if (t) clearTimeout(t);
+    };
   }, []);
 
   function accept() {
