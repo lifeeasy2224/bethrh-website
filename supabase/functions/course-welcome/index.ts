@@ -1,7 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-// course-welcome — welcome email for sign-ups from the free course «أساسيات ريادة الأعمال»
+// course-welcome — welcome email for sign-ups from the course «صناعة رائد الأعمال» (renamed Dec 27, 2026 from «أساسيات ريادة الأعمال»)
 // on learn.lifeeasy.us. Same design as Bethra's welcome email, plus the course promo code.
 //
 // POST  ?k=<token>   Netlify Forms outgoing webhook ("bethra-signup" form, verified
@@ -52,7 +52,7 @@ function emailHtml(name: string, unsubUrl: string) {
       </td></tr>
       <tr><td style="padding:40px;text-align:right;">
       <h1 style="margin:0 0 8px;font-size:24px;font-weight:700;color:#0F3D24;">أهلاً ${esc(name)}! 🚀</h1>
-      <p style="color:#8A8070;font-size:15px;line-height:1.9;margin:0 0 20px;">شكراً لانضمامك إلى دورة <strong>«أساسيات ريادة الأعمال»</strong>. هديتك من الدورة: سنة كاملة من خطة <strong>«برو»</strong> في بذرة مجاناً، لتطبّق كل وحدة على فكرتك أنت.</p>
+      <p style="color:#8A8070;font-size:15px;line-height:1.9;margin:0 0 20px;">شكراً لانضمامك إلى دورة <strong>«صناعة رائد الأعمال»</strong>. هديتك من الدورة: سنة كاملة من خطة <strong>«برو»</strong> في بذرة مجاناً، لتطبّق كل وحدة على فكرتك أنت.</p>
       <div style="background:#F5EAD3;border:2px dashed #D4A653;border-radius:10px;padding:18px;text-align:center;margin:0 0 24px;">
         <div style="color:#A07830;font-size:13px;font-weight:600;">كودك المجاني</div>
         <div dir="ltr" style="font-family:Consolas,Menlo,monospace;font-size:28px;font-weight:800;color:#0F3D24;letter-spacing:2px;margin-top:6px;">${CODE}</div>
@@ -86,7 +86,7 @@ function emailHtml(name: string, unsubUrl: string) {
 </html>`;
 }
 function emailText(name: string, unsubUrl: string) {
-  return `أهلاً ${name}!\n\nشكراً لانضمامك إلى دورة «أساسيات ريادة الأعمال». هديتك: سنة كاملة من خطة «برو» في بذرة مجاناً.\n\nكودك: ${CODE}\n\n1. أنشئ حسابك: ${SIGNUP_URL}\n2. افتح صفحة الاشتراك، واكتب الكود في خانة «رمز الخصم» ثم «طبّق»: ${CHECKOUT_URL}\n\nالدورة: https://learn.lifeeasy.us\n\nإلغاء الاشتراك: ${unsubUrl}`;
+  return `أهلاً ${name}!\n\nشكراً لانضمامك إلى دورة «صناعة رائد الأعمال». هديتك: سنة كاملة من خطة «برو» في بذرة مجاناً.\n\nكودك: ${CODE}\n\n1. أنشئ حسابك: ${SIGNUP_URL}\n2. افتح صفحة الاشتراك، واكتب الكود في خانة «رمز الخصم» ثم «طبّق»: ${CHECKOUT_URL}\n\nالدورة: https://learn.lifeeasy.us\n\nإلغاء الاشتراك: ${unsubUrl}`;
 }
 
 function page(msg: string, status = 200) {
@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
     body: JSON.stringify({
       from: 'بذرة <info@bethra.co>',
       to: [email],
-      subject: 'أهلاً بك في بذرة — هديتك من دورة أساسيات ريادة الأعمال',
+      subject: 'أهلاً بك في بذرة — هديتك من دورة صناعة رائد الأعمال',
       html: emailHtml(name, unsubUrl),
       text: emailText(name, unsubUrl),
       headers: { 'List-Unsubscribe': `<${unsubUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
