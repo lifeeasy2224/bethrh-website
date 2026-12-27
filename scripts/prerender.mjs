@@ -17,6 +17,7 @@ const PUBLIC_ROUTES = [
   '/terms',
   '/cookies',
   '/ip-protection',
+  '/method',
 ];
 
 async function prerender() {

@@ -22,6 +22,7 @@ const PRERENDERED_PATHS = new Set([
   '/terms',
   '/cookies',
   '/ip-protection',
+  '/method',
 ]);
 
 function canonicalUrl(path: string) {

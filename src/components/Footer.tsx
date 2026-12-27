@@ -41,6 +41,7 @@ const FOOTER_LINKS = [
   { label: 'المزايا', to: '/#features' },
   { label: 'مكتبة الأفكار', to: '/ideas-library/' },
   { label: 'الأسعار', to: '/pricing/' },
+  { label: 'منهج بذرة', to: '/method/' },
   { label: 'عن المؤسس', to: '/#founder' },
   { label: 'سياسة الخصوصية', to: '/privacy/' },
   { label: 'الشروط والأحكام', to: '/terms/' },

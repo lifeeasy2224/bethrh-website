@@ -128,6 +128,7 @@ const ContactPage = lazy(() => import('./pages/ContactPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const WearLessHatsPage = lazy(() => import('./pages/WearLessHatsPage'));
 const WallOfFamePage = lazy(() => import('./pages/WallOfFamePage'));
+const MethodPage = lazy(() => import('./pages/MethodPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
 const UnsubscribePage = lazy(() => import('./pages/UnsubscribePage'));
 
@@ -749,6 +750,7 @@ export function AppRoutes() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/wear-less-hats" element={<WearLessHatsPage />} />
               <Route path="/wall-of-fame" element={<WallOfFamePage />} />
+              <Route path="/method" element={<MethodPage />} />
               <Route path="/blog" element={<BlogPage />} />
               <Route path="/unsubscribe" element={<UnsubscribePage />} />
 
