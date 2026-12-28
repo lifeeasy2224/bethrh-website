@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 
 const FONT = '"Noto Kufi Arabic", "Nunito Sans", sans-serif';
 const GREEN = '#0F3D24';
@@ -127,8 +128,7 @@ const label = { fontSize: '0.8rem', fontWeight: 700, color: MUTED } as const;
 
 export default function MethodPage() {
   useSEO({
-    title: 'منهج بذرة — المنهجيات التي بُنيت عليها المنصة',
-    description: 'المنهجيات العالمية التي بُنيت عليها بذرة، من الشركة الناشئة الرشيقة إلى مخطط نموذج العمل، والميزة التي تطبّق كل منهجية، مع المصادر.',
+    ...PAGE_META['/method'],
     canonicalPath: '/method',
   });
 

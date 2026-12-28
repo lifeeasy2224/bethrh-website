@@ -18,6 +18,8 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { Link, useNavigate } from 'react-router-dom';
+import { useSEO } from '../../hooks/useSEO';
+import { PAGE_META } from '../../seo/pageMeta';
 import { useAuth } from '../../contexts/AuthContext';
 import BethraLogo from '../../components/BethraLogo';
 import { supabase } from '../../supabase';
@@ -42,6 +44,7 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const { signUp } = useAuth();
   const navigate = useNavigate();
+  useSEO({ ...PAGE_META['/signup'], canonicalPath: '/signup' });
 
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);

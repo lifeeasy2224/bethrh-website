@@ -51,7 +51,8 @@ function setLink(rel: string, href: string) {
 
 export function useSEO({ title, description, canonicalPath, jsonLd }: SEOProps) {
   useEffect(() => {
-    const fullTitle = title.includes('Bethra') ? title : `${title} | Bethra`;
+    // Titles in src/seo/pageMeta.ts already name the brand; add it only when missing.
+    const fullTitle = title.includes('بذرة') || title.includes('Bethra') ? title : `${title} | بذرة`;
     document.title = fullTitle;
 
     setMeta('description', description);

@@ -17,6 +17,7 @@ import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useAuth } from '../contexts/AuthContext';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 
 const FONT = '"Noto Kufi Arabic", "Nunito Sans", sans-serif';
 const NAVY = '#0F3D24';
@@ -134,8 +135,7 @@ export default function PricingPage() {
   const [faqOpen, setFaqOpen] = useState<string | false>(false);
   const { user, profile } = useAuth();
   useSEO({
-    title: 'الأسعار — بذرة',
-    description: 'أسعار بسيطة وشفافة تناسب كل مرحلة. ابدأ مجاناً وارتقِ كلما نما مشروعك.',
+    ...PAGE_META['/pricing'],
     canonicalPath: '/pricing',
     jsonLd: [
       {

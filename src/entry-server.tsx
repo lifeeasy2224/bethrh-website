@@ -25,6 +25,7 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsPage from './pages/TermsPage';
 import CookiePolicyPage from './pages/CookiePolicyPage';
 import IpProtectionPage from './pages/IpProtectionPage';
+import MethodPage from './pages/MethodPage';
 
 function PublicRoutes() {
   return (
@@ -38,6 +39,7 @@ function PublicRoutes() {
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/cookies" element={<CookiePolicyPage />} />
       <Route path="/ip-protection" element={<IpProtectionPage />} />
+      <Route path="/method" element={<MethodPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

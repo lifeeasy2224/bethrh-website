@@ -4,9 +4,10 @@ import Typography from '@mui/material/Typography';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 
 export default function IpProtectionPage() {
-  useSEO({ title: 'حماية الملكية الفكرية — بذرة', description: 'افهم كيف تحمي بذرة ملكيتك الفكرية وما الخطوات التي يمكنك اتخاذها لحماية أفكار مشاريعك.', canonicalPath: '/ip-protection' });
+  useSEO({ ...PAGE_META['/ip-protection'], canonicalPath: '/ip-protection' });
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <NavBar />

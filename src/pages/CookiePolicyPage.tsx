@@ -4,9 +4,10 @@ import Typography from '@mui/material/Typography';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 
 export default function CookiePolicyPage() {
-  useSEO({ title: 'سياسة ملفات الارتباط — بذرة', description: 'تعرّف كيف تستخدم بذرة ملفات تعريف الارتباط والتقنيات المشابهة لتحسين تجربتك وتحليل حركة الموقع.', canonicalPath: '/cookies' });
+  useSEO({ ...PAGE_META['/cookies'], canonicalPath: '/cookies' });
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <NavBar />

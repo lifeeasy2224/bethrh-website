@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
@@ -197,8 +198,7 @@ export default function IdeasLibraryPage() {
   const [activeSector, setActiveSector] = useState('All');
   const [ideas, setIdeas] = useState<LibraryIdea[]>([]);
   useSEO({
-    title: 'مكتبة أفكار المشاريع — بذرة',
-    description: 'تصفّح أفكار مشاريع مدروسة في التقنية المالية والصحية والتعليمية والاستدامة وغيرها. صفِّ حسب القطاع واعثر على فرصتك القادمة.',
+    ...PAGE_META['/ideas-library'],
     canonicalPath: '/ideas-library',
   });
   const [loading, setLoading] = useState(true);

@@ -44,6 +44,7 @@ import Footer from '../components/Footer';
 import TestimonialsSection from '../components/TestimonialsSection';
 import { useSiteContent } from '../hooks/useSiteContent';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 
 const HERO_BG = '#0F3D24';
 const GOLD = '#D4A653';
@@ -284,8 +285,7 @@ export default function HomePage() {
     return () => clearTimeout(timer);
   }, []);
   useSEO({
-    title: 'بذرة — تحقق من فكرتك، ابنِ مشروعك، وكن جاهزاً للتمويل',
-    description: 'اكتشف وتحقق من أفكار المشاريع بتحليل الذكاء الاصطناعي. ابنِ خطة إطلاق ٩٠ يوماً وتواصل مع المستثمرين — في مكان واحد.',
+    ...PAGE_META['/'],
     canonicalPath: '/',
     jsonLd: [
       {
