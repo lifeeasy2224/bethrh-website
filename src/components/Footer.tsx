@@ -111,7 +111,17 @@ export default function Footer() {
         <Divider sx={{ borderColor: 'grey.800', mb: 2 }} />
 
         <Typography variant="caption" sx={{ color: 'grey.400' }}>
-          © ٢٠٢٦ Life Easy LLC — جميع الحقوق محفوظة.
+          © ٢٠٢٦ بذرة، إحدى منصات{' '}
+          <Box
+            component="a"
+            href="https://lifeeasy.us"
+            target="_blank"
+            rel="noopener"
+            sx={{ color: 'grey.300', textDecoration: 'underline', '&:hover': { color: '#D4A653' } }}
+          >
+            Life Easy LLC
+          </Box>
+          . جميع الحقوق محفوظة.
         </Typography>
       </Container>
     </Box>
