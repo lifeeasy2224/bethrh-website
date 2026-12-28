@@ -20,6 +20,14 @@ const PUBLIC_ROUTES = [
   '/method',
 ];
 
+function esc(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 async function prerender() {
   console.log('Starting prerender...');
 
@@ -39,8 +47,13 @@ async function prerender() {
     logLevel: 'error',
   });
 
+  // Per-page title + description, shared with the pages' useSEO calls.
+  const { PAGE_META } = await vite.ssrLoadModule('/src/seo/pageMeta.ts');
+
   for (const route of PUBLIC_ROUTES) {
     try {
+      const meta = PAGE_META[route];
+      if (!meta) throw new Error(`No PAGE_META entry for ${route} (add it in src/seo/pageMeta.ts)`);
       const { render } = await vite.ssrLoadModule('/src/entry-server.tsx');
       const { html: appHtml, css } = await render(route);
 
@@ -52,7 +65,13 @@ async function prerender() {
         .replace('<!--app-html-->', appHtml)
         .replace('<!--app-head-->', css)
         .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${canonical}$2`)
-        .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${canonical}$2`);
+        .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${canonical}$2`)
+        .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(meta.title)}</title>`)
+        .replace(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + esc(meta.description) + b)
+        .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(meta.title) + b)
+        .replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(meta.description) + b)
+        .replace(/(<meta name="twitter:title" content=")[^"]*(")/, (_, a, b) => a + esc(meta.title) + b)
+        .replace(/(<meta name="twitter:description" content=")[^"]*(")/, (_, a, b) => a + esc(meta.description) + b);
 
       const outDir = route === '/' ? distDir : path.join(distDir, route);
       fs.mkdirSync(outDir, { recursive: true });

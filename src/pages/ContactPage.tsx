@@ -17,6 +17,7 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 
 const TOPICS = [
   'سؤال عام',
@@ -47,8 +48,7 @@ export default function ContactPage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   useSEO({
-    title: 'تواصل معنا — بذرة',
-    description: 'تواصل مع فريق بذرة. نحن هنا لمساعدتك في أسئلة حسابك أو الأسعار أو الشراكات أو أي شيء آخر.',
+    ...PAGE_META['/contact'],
     canonicalPath: '/contact',
   });
   const [loading, setLoading] = useState(false);

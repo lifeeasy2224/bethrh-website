@@ -5,6 +5,7 @@ import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import LegalSections, { type LegalSection } from '../components/LegalSections';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 
 const SECTIONS: LegalSection[] = [
   {
@@ -131,7 +132,7 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export default function TermsPage() {
-  useSEO({ title: 'الشروط والأحكام — بذرة', description: 'راجع شروط استخدام بذرة: الخطط والدفع والتجديد والاسترداد، وملكية محتواك، وحدود المسؤولية.', canonicalPath: '/terms' });
+  useSEO({ ...PAGE_META['/terms'], canonicalPath: '/terms' });
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <NavBar />

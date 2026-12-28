@@ -15,6 +15,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { Link, useNavigate } from 'react-router-dom';
 import BethraLogo from '../components/BethraLogo';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 import { supabase } from '../supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { buildIdeaPayload, createUserIdea, stashPendingIdea } from '../lib/pendingIdea';
@@ -1022,8 +1023,7 @@ function QuizStep({
 // ─── Page ──────────────────────────────────────────────────────────────────────
 export default function ValidatePage() {
   useSEO({
-    title: 'اختبار الفكرة — بذرة',
-    description: 'أجب عن ٥ أسئلة سريعة واحصل على تقييم صادق لفكرة مشروعك. نتائج فورية بلا مجاملات.',
+    ...PAGE_META['/validate'],
     canonicalPath: '/validate',
   });
 

@@ -5,6 +5,7 @@ import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import LegalSections, { type LegalSection } from '../components/LegalSections';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 
 const SECTIONS: LegalSection[] = [
   {
@@ -114,7 +115,7 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export default function PrivacyPolicyPage() {
-  useSEO({ title: 'سياسة الخصوصية — بذرة', description: 'اقرأ سياسة خصوصية بذرة لتفهم البيانات التي نجمعها، وكيف نستخدمها ونحميها، ومن يطّلع عليها، وحقوقك.', canonicalPath: '/privacy' });
+  useSEO({ ...PAGE_META['/privacy'], canonicalPath: '/privacy' });
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <NavBar />

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSEO } from '../hooks/useSEO';
+import { PAGE_META } from '../seo/pageMeta';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
@@ -96,8 +97,7 @@ export default function HelpCenterPage() {
   const [search, setSearch] = useState('');
   const [openArticle, setOpenArticle] = useState<string | false>(false);
   useSEO({
-    title: 'مركز المساعدة — بذرة',
-    description: 'إجابات عن الأسئلة الشائعة حول بذرة — من البداية وإدارة أفكارك إلى الفوترة والتواصل وإعدادات الحساب.',
+    ...PAGE_META['/help'],
     canonicalPath: '/help',
   });
 

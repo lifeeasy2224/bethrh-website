@@ -14,6 +14,8 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { LoginIcon } from '../../components/rtlIcons';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useSEO } from '../../hooks/useSEO';
+import { PAGE_META } from '../../seo/pageMeta';
 import { useAuth } from '../../contexts/AuthContext';
 import { restorePendingIdea } from '../../lib/pendingIdea';
 import BethraLogo from '../../components/BethraLogo';
@@ -27,6 +29,7 @@ export default function LoginPage() {
   const { signIn, user, profile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  useSEO({ ...PAGE_META['/login'], canonicalPath: '/login' });
   const justLoggedIn = useRef(false);
 
   const searchParams = new URLSearchParams(location.search);
