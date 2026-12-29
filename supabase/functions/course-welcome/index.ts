@@ -11,6 +11,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 // GET   ?u=<uuid>    Unsubscribe link in the email footer: marks the sign-up and adds the
 //                    address to email_suppression_list.
 // Approved by Moha (Dec 21, 2026): send automatically, reuse the existing welcome email.
+// Dec 29, 2026 (approved by Moha): saves the influencer referral (form field "ref", from
+// learn.lifeeasy.us/?ref=<name>) in course_signups.ref. Anything not a-z, 0-9, dash (max 30) → NULL.
 
 const TOKEN_SHA256 = '2df3fb8f4734045c377f00af2ad6bcc28e013f43e1932f1722727ebbf6352075';
 const CODE = 'FREE-LEARN';
@@ -20,6 +22,8 @@ const CHECKOUT_URL = 'https://bethra.co/checkout?plan=pro&billing=annual';
 const HOURLY_CAP = 200; // safety valve against floods
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
+const REF = /^[a-z0-9-]{1,30}$/;
+const cleanRef = (v: unknown) => { const r = String(v ?? '').trim().toLowerCase(); return REF.test(r) ? r : null; };
 
 const db = () => createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json' } });
@@ -126,6 +130,7 @@ Deno.serve(async (req) => {
   const sb = db();
   const { data: row, error } = await sb.from('course_signups').insert({
     email, full_name: name, news_consent: String(d.consent ?? '') === 'yes', module: String(d.module ?? '').slice(0, 4) || null,
+    ref: cleanRef(d.ref),
   }).select('id, unsub_token').maybeSingle();
   if (error) {
     if (error.code === '23505') return json({ skipped: 'already signed up' }); // one welcome per address
